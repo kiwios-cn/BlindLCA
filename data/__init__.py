@@ -30,7 +30,10 @@ class IndicesDataset(torch.utils.data.Dataset):
 
 
 class CustomDataLoader:
-    def __init__(self, feature_provider, dataset, *args, device='cuda:0', batch_size=4, **kwargs):
+    def __init__(self, feature_provider, dataset, *args, device=None, batch_size=4, **kwargs):
+        if device is None:
+            import torch
+            device = 'mps' if torch.backends.mps.is_available() else 'cpu'
         self.dataset = dataset
         self.feature_provider = feature_provider.init(self.dataset)
         self.data_loader = torch.utils.data.DataLoader(dataset, *args, batch_size=batch_size, **kwargs)

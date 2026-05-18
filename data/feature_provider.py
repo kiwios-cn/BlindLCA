@@ -62,7 +62,8 @@ class FeatureProvider:
 
     def _save_in_memory(self):
         del self.memory  # Clean previous cache
-        torch.cuda.empty_cache()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
         memory = []
         for ind in range(len(self.img_paths)):
             memory.append(self._get(ind))

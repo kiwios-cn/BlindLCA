@@ -74,7 +74,9 @@ class VAE(nn.Module):
 
 
 def generate_vae_weights(tag, resize=512, cache_dir='cache', dataset_class=MVTecDataset, lambda_kl=0.001,
-                         iterations=None, epochs=None, device=torch.device('cuda:0')):
+                         iterations=None, epochs=None, device=None):
+    if device is None:
+        device = torch.device('mps') if torch.backends.mps.is_available() else torch.device('cpu')
     for object_name in dataset_class.objects:
         print(object_name)
         dataset = dataset_class(object_name=object_name, exclude_combined=True, resize=resize)
@@ -105,7 +107,9 @@ def generate_vae_weights(tag, resize=512, cache_dir='cache', dataset_class=MVTec
         torch.save(vae.state_dict(), str(path / f"{dataset.object_name}.pt"))
 
 
-def generate_vae_diffs(tag, cache_dir='cache', dataset_class=MVTecDataset, resize=512, device=torch.device('cuda:0')):
+def generate_vae_diffs(tag, cache_dir='cache', dataset_class=MVTecDataset, resize=512, device=None):
+    if device is None:
+        device = torch.device('mps') if torch.backends.mps.is_available() else torch.device('cpu')
     for object_name in dataset_class.objects:
         print(object_name)
         dataset = dataset_class(object_name=object_name, exclude_combined=False, resize=resize)

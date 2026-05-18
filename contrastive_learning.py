@@ -135,7 +135,9 @@ def train_contrast_iteration(mask_memory, fp, who, net, closest_neighbors, count
 
 
 def compute_CL_features(dataset, mask_memory, tag, cache_dir='cache', k=3, significant_tau=0.002,
-                        iterations=2000, epochs=None, device=torch.device('cuda:0')):
+                        iterations=2000, epochs=None, device=None):
+    if device is None:
+        device = torch.device('mps') if torch.backends.mps.is_available() else torch.device('cpu')
     print("Computing contrastive features for", dataset.object_name)
 
     net = ContrastNet(512).to(device)
@@ -178,7 +180,9 @@ def compute_CL_features(dataset, mask_memory, tag, cache_dir='cache', k=3, signi
 
 
 def generate_contrasted(tiff_path, tag, cache_dir='cache', dataset_class=MVTecDataset, iterations=20,
-                        k=3, significant_tau=0.002, device=torch.device('cuda:0')):
+                        k=3, significant_tau=0.002, device=None):
+    if device is None:
+        device = torch.device('mps') if torch.backends.mps.is_available() else torch.device('cpu')
     for object_name in dataset_class.objects:
         dataset = dataset_class(object_name=object_name, exclude_combined=True)
         mask_memory = MaskMemory(tiff_path, dataset, device)
